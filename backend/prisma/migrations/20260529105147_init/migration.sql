@@ -1,0 +1,10 @@
+-- AlterTable
+ALTER TABLE `user` ADD COLUMN `bio` TEXT NULL,
+    ADD COLUMN `githubUrl` VARCHAR(191) NULL,
+    ADD COLUMN `linkedinUrl` VARCHAR(191) NULL,
+    ADD COLUMN `openToWork` BOOLEAN NOT NULL DEFAULT true,
+    ADD COLUMN `phone` VARCHAR(191) NULL,
+    ADD COLUMN `portfolioUrl` VARCHAR(191) NULL,
+    ADD COLUMN `targetRole` VARCHAR(191) NULL,
+    ADD COLUMN `websiteUrl` VARCHAR(191) NULL,
+    ADD COLUMN `yearsExperience` INTEGER NULL;

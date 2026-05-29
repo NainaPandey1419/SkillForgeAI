@@ -1,0 +1,13 @@
+import { GoogleGenerativeAI } from '@google/generative-ai';
+import { env } from '../../config/env.js';
+
+const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY ?? '');
+
+export const geminiModel = genAI.getGenerativeModel({
+  model: env.GEMINI_MODEL
+});
+
+export async function generateContent(prompt: string) {
+  const result = await geminiModel.generateContent(prompt);
+  return result.response.text();
+}
