@@ -29,9 +29,10 @@ Backend:
 * Prisma
 * MySQL
 
-AI:
-
-* Large Language Model integrations for career guidance and content generation
+AI & Document Processing"
+* Ollama
+* Local LLM Integration
+* PDF Text Extraction
 
 ## Project Structure
 
@@ -45,9 +46,3 @@ The application follows a modular full-stack architecture with separate frontend
 * Handling file uploads and document processing
 * Creating responsive and maintainable full-stack applications
 
-## Screenshots
-
-* Landing Page
-* Dashboard
-* Resume Analyzer
-* AI Career Assistant

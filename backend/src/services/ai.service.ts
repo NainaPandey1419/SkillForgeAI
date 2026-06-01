@@ -44,7 +44,9 @@ const saveHistory = (userId: string, type: AIHistoryType, prompt: string, respon
 export const aiService = {
   async analyzeResume(userId: string, resumeText: string) {
     const prompt = resumeAnalysisPrompt(resumeText);
+    console.log('CALLING OLLAMA...');
     const text = await generateText(prompt);
+    console.log('OLLAMA RESPONDED');
     const response = parseJsonResponse<ResumeAnalysisPayload>(text);
     await saveHistory(userId, 'RESUME_ANALYSIS', prompt, response);
     return response;

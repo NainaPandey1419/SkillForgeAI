@@ -40,8 +40,21 @@ export const resumeService = {
   },
 
   async analyze(userId: string, id: string) {
-    const resume = await this.get(userId, id);
-    const result = await aiService.analyzeResume(userId, resume.extractedText ?? '');
+  console.log('STARTING RESUME ANALYSIS');
+
+  const resume = await this.get(userId, id);
+
+  console.log(
+    'RESUME TEXT LENGTH:',
+    resume.extractedText?.length
+  );
+
+  const result = await aiService.analyzeResume(
+    userId,
+    resume.extractedText ?? ''
+  );
+
+  console.log('AI ANALYSIS COMPLETE');
     const analysis = await prisma.resumeAnalysis.create({
       data: {
         resumeId: id,
