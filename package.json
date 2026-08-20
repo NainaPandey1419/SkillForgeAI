@@ -10,6 +10,9 @@
     "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend",
     "seed": "npm run seed --prefix backend"
   },
+  "overrides": {
+    "shell-quote": "1.8.4"
+  },
   "devDependencies": {
     "concurrently": "^9.1.2"
   }

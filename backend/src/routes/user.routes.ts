@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { userController } from '../controllers/user.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
+import { uploadAvatar } from '../middleware/upload.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
 
 export const userRoutes = Router();
@@ -31,3 +32,4 @@ const updateProfileSchema = z.object({
 userRoutes.use(requireAuth);
 userRoutes.get('/profile', userController.profile);
 userRoutes.patch('/profile', validate(updateProfileSchema), userController.updateProfile);
+userRoutes.post('/profile/avatar', uploadAvatar.single('avatar'), userController.uploadAvatar);

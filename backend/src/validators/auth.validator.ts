@@ -15,6 +15,33 @@ export const loginSchema = z.object({
   })
 });
 
+export const googleAuthSchema = z.object({
+  body: z.object({
+    idToken: z.string().min(20)
+  })
+});
+
+export const requestPasswordOtpSchema = z.object({
+  body: z.object({
+    email: z.string().email()
+  })
+});
+
+export const resetPasswordSchema = z.object({
+  body: z.object({
+    email: z.string().email(),
+    otp: z.string().regex(/^\d{6}$/),
+    password: z.string().min(8)
+  })
+});
+
+export const updatePasswordSchema = z.object({
+  body: z.object({
+    currentPassword: z.string().min(8),
+    newPassword: z.string().min(8)
+  })
+});
+
 export const refreshSchema = z.object({
   body: z.object({
     refreshToken: z.string().min(10)

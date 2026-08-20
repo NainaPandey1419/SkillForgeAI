@@ -1,14 +1,2 @@
-import { createSlice } from '@reduxjs/toolkit';
-
-const dashboardSlice = createSlice({
-  name: 'dashboard',
-  initialState: { range: '30d' },
-  reducers: {
-    setRange: (state, action) => {
-      state.range = action.payload;
-    }
-  }
-});
-
-export const { setRange } = dashboardSlice.actions;
-export default dashboardSlice.reducer;
+export { setRange } from '@/redux/slices/dashboardSlice';
+export { default } from '@/redux/slices/dashboardSlice';

@@ -21,3 +21,14 @@ export const uploadResume = multer({
     cb(null, true);
   }
 });
+
+export const uploadAvatar = multer({
+  storage,
+  limits: { fileSize: 2 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) {
+      return cb(new AppError(400, 'Only JPG, PNG, and WebP profile photos are supported', 'INVALID_FILE_TYPE'));
+    }
+    cb(null, true);
+  }
+});

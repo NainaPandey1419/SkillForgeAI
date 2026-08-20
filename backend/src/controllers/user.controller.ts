@@ -64,5 +64,33 @@ export const userController = {
       }
     });
     res.json(user);
+  }),
+  uploadAvatar: asyncHandler(async (req, res) => {
+    const file = req.file;
+    if (!file) return res.status(400).json({ message: 'Profile photo is required' });
+    const avatarUrl = `${req.protocol}://${req.get('host')}/${file.path.replace(/\\/g, '/')}`;
+    const user = await prisma.user.update({
+      where: { id: req.user!.id },
+      data: { avatarUrl },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
+        headline: true,
+        location: true,
+        phone: true,
+        websiteUrl: true,
+        linkedinUrl: true,
+        githubUrl: true,
+        portfolioUrl: true,
+        bio: true,
+        targetRole: true,
+        yearsExperience: true,
+        openToWork: true
+      }
+    });
+    res.json(user);
   })
 };

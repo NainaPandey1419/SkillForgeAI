@@ -1,15 +1,17 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
-import { Briefcase, ExternalLink, FileText, Github, Globe, Linkedin, Mail, MapPin, Phone, ShieldCheck, UserRound } from 'lucide-react';
-import { useDashboardQuery, useResumesQuery } from '@/api/appApi';
-import { useProfileQuery, useUpdateProfileMutation } from '@/api/authApi';
+import { Briefcase, Camera, ExternalLink, FileUp, FileText, Github, Globe, Linkedin, Mail, MapPin, Phone, ShieldCheck, UserRound } from 'lucide-react';
+import { useDashboardQuery, useResumesQuery, useUploadResumeMutation } from '@/api/appApi';
+import { useProfileQuery, useUpdateProfileMutation, useUploadAvatarMutation } from '@/api/authApi';
 import { setUser } from '@/features/auth/authSlice';
 import { pushToast } from '@/features/ui/uiSlice';
 import { useAppDispatch } from '@/hooks/redux';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
+import { clearProfileDraft, loadProfileDraft, saveProfileDraft } from '@/services/storage';
 import type { User } from '@/types';
 
 type ProfileForm = Partial<User>;
@@ -25,14 +27,21 @@ export const ProfilePage = () => {
   const { data: resumes = [] } = useResumesQuery();
   const { data: dashboard } = useDashboardQuery();
   const [updateProfile, updateState] = useUpdateProfileMutation();
+  const [uploadAvatar, avatarState] = useUploadAvatarMutation();
+  const [uploadResume, resumeState] = useUploadResumeMutation();
   const { register, handleSubmit, reset, watch } = useForm<ProfileForm>();
   const watched = watch();
   const latestResume = resumes[0];
   const latestAnalysis = latestResume?.analyses?.[0];
 
   useEffect(() => {
-    if (profile) reset(profile);
+    if (profile) reset(loadProfileDraft<ProfileForm>() ?? profile);
   }, [profile, reset]);
+
+  useEffect(() => {
+    const subscription = watch((values) => saveProfileDraft(values));
+    return () => subscription.unsubscribe();
+  }, [watch]);
 
   const completion = useMemo(() => {
     const fields = [
@@ -65,9 +74,23 @@ export const ProfilePage = () => {
       yearsExperience: values.yearsExperience ? Number(values.yearsExperience) : null,
       openToWork: Boolean(values.openToWork)
     }).unwrap();
+    clearProfileDraft();
     dispatch(setUser(user));
     dispatch(pushToast({ title: 'Profile updated', description: 'Your recruiter profile was saved.' }));
   });
+
+  const handleAvatar = async (file?: File) => {
+    if (!file) return;
+    const user = await uploadAvatar(file).unwrap();
+    dispatch(setUser(user));
+    dispatch(pushToast({ title: 'Profile photo updated', description: 'Your photo is now attached to your profile.' }));
+  };
+
+  const handleResume = async (file?: File) => {
+    if (!file) return;
+    await uploadResume(file).unwrap();
+    dispatch(pushToast({ title: 'Resume uploaded', description: 'Your latest resume is now available on your profile.' }));
+  };
 
   return (
     <div className="space-y-6">
@@ -93,21 +116,27 @@ export const ProfilePage = () => {
 
         <Card>
           <form onSubmit={submit} className="space-y-5">
+            <SectionTitle title="Profile assets" description="Upload the photo and resume recruiters expect to see first." />
+            <div className="grid gap-4 md:grid-cols-2">
+              <UploadBox icon={<Camera className="h-5 w-5" />} label="Profile photo" accept="image/png,image/jpeg,image/webp" loading={avatarState.isLoading} onFile={handleAvatar} />
+              <UploadBox icon={<FileUp className="h-5 w-5" />} label="Resume PDF" accept="application/pdf" loading={resumeState.isLoading} onFile={handleResume} />
+            </div>
+
             <SectionTitle title="Personal details" description="These fields shape your recruiter-facing profile." />
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Full name"><Input {...register('name')} placeholder="Your name" /></Field>
-              <Field label="Location"><Input {...register('location')} placeholder="City, country or remote" /></Field>
-              <Field label="Phone"><Input {...register('phone')} placeholder="+1 555 0100" /></Field>
-              <Field label="Avatar URL"><Input {...register('avatarUrl')} placeholder="https://..." /></Field>
+              <FormField label="Full name"><Input {...register('name')} placeholder="Your name" /></FormField>
+              <FormField label="Location"><Input {...register('location')} placeholder="City, country or remote" /></FormField>
+              <FormField label="Phone"><Input {...register('phone')} placeholder="+1 555 0100" /></FormField>
+              <FormField label="Avatar URL"><Input {...register('avatarUrl')} placeholder="https://..." /></FormField>
             </div>
 
             <SectionTitle title="Career positioning" description="Make your current direction obvious at a glance." />
-            <Field label="Professional headline"><Input {...register('headline')} placeholder="Full-stack engineer building AI products" /></Field>
+            <FormField label="Professional headline"><Input {...register('headline')} placeholder="Full-stack engineer building AI products" /></FormField>
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Target role"><Input {...register('targetRole')} placeholder="AI Product Engineer" /></Field>
-              <Field label="Years of experience"><Input type="number" min={0} max={60} {...register('yearsExperience')} placeholder="5" /></Field>
+              <FormField label="Target role"><Input {...register('targetRole')} placeholder="AI Product Engineer" /></FormField>
+              <FormField label="Years of experience"><Input type="number" min={0} max={60} {...register('yearsExperience')} placeholder="5" /></FormField>
             </div>
-            <Field label="About"><Textarea className="min-h-32" {...register('bio')} placeholder="A concise professional summary for recruiters." /></Field>
+            <FormField label="About"><Textarea className="min-h-32" {...register('bio')} placeholder="A concise professional summary for recruiters." /></FormField>
             <label className="flex items-center gap-3 rounded-2xl border border-midnight-border/10 bg-midnight-elevated p-4 text-sm text-midnight-secondary">
               <input type="checkbox" className="h-4 w-4 accent-current" {...register('openToWork')} />
               Open to new opportunities
@@ -115,10 +144,10 @@ export const ProfilePage = () => {
 
             <SectionTitle title="Links" description="Add the places recruiters expect to inspect." />
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="LinkedIn"><Input {...register('linkedinUrl')} placeholder="https://linkedin.com/in/..." /></Field>
-              <Field label="GitHub"><Input {...register('githubUrl')} placeholder="https://github.com/..." /></Field>
-              <Field label="Portfolio"><Input {...register('portfolioUrl')} placeholder="https://..." /></Field>
-              <Field label="Website"><Input {...register('websiteUrl')} placeholder="https://..." /></Field>
+              <FormField label="LinkedIn"><Input {...register('linkedinUrl')} placeholder="https://linkedin.com/in/..." /></FormField>
+              <FormField label="GitHub"><Input {...register('githubUrl')} placeholder="https://github.com/..." /></FormField>
+              <FormField label="Portfolio"><Input {...register('portfolioUrl')} placeholder="https://..." /></FormField>
+              <FormField label="Website"><Input {...register('websiteUrl')} placeholder="https://..." /></FormField>
             </div>
 
             <Button loading={updateState.isLoading}>Save profile</Button>
@@ -213,13 +242,6 @@ const SectionTitle = ({ title, description }: { title: string; description: stri
   </div>
 );
 
-const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <label className="space-y-2 text-sm text-midnight-secondary">
-    {label}
-    {children}
-  </label>
-);
-
 const ProfileLink = ({ href, icon, label }: { href?: string | null; icon: ReactNode; label: string }) => {
   if (!href) return null;
   return (
@@ -238,4 +260,15 @@ const ProfileMetric = ({ icon, label, value }: { icon: ReactNode; label: string;
     </div>
     <p className="mt-2 font-heading text-2xl font-semibold text-midnight-primary">{value}</p>
   </div>
+);
+
+const UploadBox = ({ icon, label, accept, loading, onFile }: { icon: ReactNode; label: string; accept: string; loading: boolean; onFile: (file?: File) => void }) => (
+  <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-midnight-border/10 bg-midnight-elevated p-4 text-sm text-midnight-secondary hover:bg-midnight-subtle">
+    <span className="flex items-center gap-3">
+      {icon}
+      <span>{loading ? 'Uploading...' : label}</span>
+    </span>
+    <span className="text-xs text-midnight-muted">Choose file</span>
+    <input className="sr-only" type="file" accept={accept} disabled={loading} onChange={(event) => onFile(event.target.files?.[0])} />
+  </label>
 );
