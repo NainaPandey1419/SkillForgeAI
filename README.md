@@ -2,6 +2,32 @@
 
 SkillForge AI is an AI-powered career copilot designed to help users improve their resumes, prepare for interviews, generate career documents, and track job applications in one place.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/1.png" alt="SkillForge AI screenshot 1" width="48%" />
+  <img src="docs/screenshots/2.png" alt="SkillForge AI screenshot 2" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/3.png" alt="SkillForge AI screenshot 3" width="48%" />
+  <img src="docs/screenshots/4.png" alt="SkillForge AI screenshot 4" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/5.png" alt="SkillForge AI screenshot 5" width="48%" />
+  <img src="docs/screenshots/6.png" alt="SkillForge AI screenshot 6" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/7.png" alt="SkillForge AI screenshot 7" width="48%" />
+  <img src="docs/screenshots/8.png" alt="SkillForge AI screenshot 8" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/9.png" alt="SkillForge AI screenshot 9" width="48%" />
+  <img src="docs/screenshots/10.png" alt="SkillForge AI screenshot 10" width="48%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/11.png" alt="SkillForge AI screenshot 11" width="48%" />
+</p>
+
 ## Key Features
 
 * Resume analysis with ATS scoring and personalized improvement suggestions
@@ -45,4 +71,3 @@ The application follows a modular full-stack architecture with separate frontend
 * Managing authentication and protected user workflows
 * Handling file uploads and document processing
 * Creating responsive and maintainable full-stack applications
-
